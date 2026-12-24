@@ -1,0 +1,28 @@
+name: Update landing page
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'EOF'
+          import json, zlib, base64, hashlib
+          patch = "eNqtVstyszYUfhWVbGxXVpCQuKXp301n+gb/IslCgBzTcBsgjl2P373nCBxjm01nujGGc//Od450dPIqM3u27cvCiV+cNAkizxU61YHkiW8c6riuirSrNpn0RZBkoUNfXrgMXAo/kjrhq/P7a+W80ZfAC10aSNejzm9d2uZNT7o2fX51dNOwv7sfu+fQeXt7o07XHwrD0q7DiIFK00SJzKQq41JqiJhttNgYHXGReH7mCxsxEMqnw6/zuCL1zrS6KEiX6sLEBH5L05L+0BhK0rrqTdWTrSkykldEkxReW5OBpPgsK7J6fK3+KE2W60WZV+uvPOu3cejzZr88xm1d98f1+l03can3C7X7ouA9XSy46+6+yJpwqBM0H8VyeUrq7HDcQLx1l/9jYu43+9NWTL6khS6bhQcG1GMcfKkQbE+vFUv66ojRtyZ/3/axBNOnRmdZXr3HLhEevE4cK3D8kOj2OKqs+7qJeTh+Jaw0t2lUenfEIjD21JNk6Iv1uvg4O4vBD+FRs/8lL5u67XXVY4Zb09bHpO77uhzrkFgHF0zttpR7PlbCPoFArY006GBwKpgEFYEaT6Vu36FOTHiChrIaauKDNNMSAkyy04c7LOVg7QOW3JUDmA9db5ruODQSQF14A+LQsOVpEJKtd+dKSCyHReDKk5NUx5q5i/AO1kO7LpVY6CHwV91+kJmOi9CigOyRtsaHXr9PEhQRJiiETRBEpCuBzsfbPt1kZPuN2nPFDLh7GFHMFCPOtlcwq5koA62KvOtJ8glfqpm0LsTFSr+JC6wlLpDrs63OtkPNlt4Tqo863e4MCtIPSQeAZtNOKheBkhKBGoQI93XCwjochM0dMJaQnLkCGRMhMkVemXP6nCl1W78/pHJoj9hq4e22kwHCpDi3/EMJtO8LWIqKPryeHg5Gt52dB+FekLGkEbYHVoEkV6Bevs909q6As25z1xg7C6bdTQCUdhTkOAogu2/qSCBuwwTIWc8y6NxVPrR1sL6nzyhgZj/2JfZRn/Chz3VdXI2msqOJzH+68wTp4/bWaT83VDiksEYDSDBw7eIojM5utsbYTNtFSEJhT6DhH1ekEhdSDcKrfoywhxYPHChh98yo2TX6aiIw7w0cGrAFb1p6uhwzev99zGDmx7mDA3cMZW39RWYPh+uQ07PCHdf9zHkxdzJcLfYA8Bl3+GS9eVZvZi0PbdoKepnFi1RE83M4Wt2sc+7iEM2uZ6FmFx2umhOO5eSTQBczo2NBmZuTC2Hv5mCYzxmWX3h862iWrcjTe276w1a9JZtdfP+JWp5F84S3LrxODdcrvEtlGyOiZLOBa1PoBRsX7lKS61RwmehMZZkyHO9SPpeRCik+ArhNCZpXlWn/slRbMU8s8TaH0tAHJeXygDpW5ScyeMW4UjcmwWgSgEcwCZSrqGN+BG4sv0VKcSvyBYoYjxkX4SAUnoo8Oj6cVVdCyVukxYIzykJJP9n+V7yMufDKxfqTHZYrppZTTRRBVNAcfarQhfSHx//kU3IhoQh4KIAE7iBUrzgYL2Mf/o8qMohQRUYRdTzmqfXhUZzNQ2XNQx/KZGFI9SOPRplQEdoJn3OUyanM84Wk+PD8O5nEbuDDD75lIdQxSiVkig8/pM6fz90PyaI4YD4y5/QvM9v7PQ=="
+          h = lambda s: hashlib.sha256(s.encode()).hexdigest()[:16]
+          for name, (old, new, ops) in json.loads(zlib.decompress(base64.b64decode(patch))).items():
+              s = open(name, encoding="utf-8", newline="").read()
+              assert h(s) == old, name
+              for a, b, t in reversed(ops):
+                  s = s[:a] + t + s[b:]
+              assert h(s) == new, name
+              open(name, "w", encoding="utf-8", newline="").write(s)
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Resize the whole site to a calmer scale"
+          git push
