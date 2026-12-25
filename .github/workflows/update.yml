@@ -30,7 +30,9 @@ jobs:
           cp /tmp/b/index.html /tmp/b/style.css /tmp/b/app.js . && mkdir -p assets/w
           (python3 -m http.server 8124 >/dev/null 2>&1 &)
           export W="$PWD/assets/w" S=http://127.0.0.1:8124/; cd /tmp/b/k && npm i --silent playwright-core sharp
-          for k in jarv,ruta,tasp,note,draw,scr,shuf changes,club fakir,race,book desh; do ONLY=$k node tiles.mjs & P="$P $!"; done; for p in $P; do wait $p; done
+          sed -i "s/g\.screenshot()/g.screenshot({timeout:15e4})/g;s/await shot(g,'club2');/&await g.close();/" tiles.mjs
+          for k in jarv,ruta,tasp,note,draw,scr,shuf changes fakir,race,book desh; do ONLY=$k node tiles.mjs & P="$P $!"; done; for p in $P; do wait $p; done
+          for n in 1 2 3; do ONLY=club node tiles.mjs && break; done
           cd "$GITHUB_WORKSPACE" && test $(ls assets/w | wc -l) = 42
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
